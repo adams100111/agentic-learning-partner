@@ -1,12 +1,18 @@
 schemaVersion: 1
 domain: go
-version: "0.1.0"
+version: "0.1.1"
 verifiedAgainst:
   goMajor: "1.27"
   goReleaseDate: "2026-08-19"
   verifiedAt: "2026-10-05"
   officialReleaseNotes: "https://go.dev/doc/go1.27"
   releaseHistory: "https://go.dev/doc/devel/release"
+  # Laravel for Go (the go.laravel.* area) is a beta 0.x framework whose APIs may break between releases.
+  laravelGoModule: "go.laravel.com"
+  laravelGoVersion: "v0.1.1"
+  laravelGoReleaseDate: "2026-12-03"
+  laravelGoDocs: "https://laravel.com/go/docs/0.x"
+  laravelGoVerifiedAt: "2026-12-03"
 
 # Curriculum sequencing order of the pack's areas (the segment after "go.").
 areas:
@@ -21,6 +27,10 @@ areas:
   - production
   - performance
   - operations
+  - realtime
+  - distributed
+  - laravel
+  - clients
 competencies:
   # Language recall and semantics
   - id: go.language.syntax
@@ -384,3 +394,385 @@ competencies:
       - observability evidence
       - failure/recovery reasoning
     freshnessClass: operational-platform
+
+  # Systems route: testing, data, backend
+  - id: go.testing.synctest
+    name: Deterministic concurrent tests
+    dimension: testing
+    description: Test time-dependent concurrent code deterministically with testing/synctest bubbles and their virtual clock, proving timeouts, backoff, and goroutine termination without real waits.
+    prerequisites: [go.testing.unit, go.concurrency.select, go.runtime.context]
+    freshnessClass: version-sensitive-language-runtime
+
+  - id: go.database.migrations
+    name: Schema migrations
+    dimension: database
+    description: Evolve a production schema with versioned, reviewed migrations, preferring forward-only, backward-compatible changes that deploy safely before and after the code that needs them.
+    prerequisites: [go.database.sql]
+    sharedScaffolds: [shared.database.sql]
+    freshnessClass: ecosystem-choice
+
+  - id: go.backend.caching
+    name: Caching
+    dimension: backend
+    description: Cache hot reads in Redis or in process with explicit keys, TTLs, and invalidation, prevent stampedes, and use HTTP caching headers and conditional requests where clients can cache.
+    prerequisites: [go.backend.http-stdlib, go.runtime.context]
+    freshnessClass: ecosystem-choice
+
+  # Systems route: realtime
+  - id: go.realtime.websockets
+    name: WebSockets
+    dimension: backend
+    description: Serve WebSocket connections with clear read/write goroutine ownership, heartbeats, backpressure for slow clients, origin checks, and authentication, and fan messages out through a hub without leaking goroutines.
+    prerequisites: [go.backend.http-stdlib, go.concurrency.channels, go.concurrency.select, go.runtime.context]
+    sharedScaffolds: [shared.http]
+    freshnessClass: ecosystem-choice
+
+  - id: go.realtime.sse
+    name: Server-Sent Events
+    dimension: backend
+    description: Stream server-to-client events over HTTP with flushing, event IDs, and client reconnection, ending each stream when the request context is cancelled and managing write deadlines on long-lived responses.
+    prerequisites: [go.backend.http-stdlib, go.runtime.context]
+    sharedScaffolds: [shared.http]
+    freshnessClass: version-sensitive-language-runtime
+
+  # Systems route: distributed systems
+  - id: go.distributed.messaging
+    name: Pub/sub and event-driven integration
+    dimension: architecture
+    description: Choose between fire-and-forget pub/sub and durable streams, publish events between services, write consumers that tolerate duplicates and reordering, and judge when a broker such as Kafka is justified.
+    prerequisites: [go.runtime.context, go.production.reliability]
+    sharedScaffolds: [shared.distributed-systems.reliability]
+    freshnessClass: ecosystem-choice
+
+  - id: go.distributed.job-queues
+    name: Durable background job queues
+    dimension: backend
+    description: Run background work on a database-backed job queue, enqueuing jobs in the same transaction as the data they need, with retries and backoff, uniqueness, periodic jobs, and idempotent workers that drain on shutdown.
+    prerequisites: [go.database.transactions, go.concurrency.structured, go.production.reliability]
+    sharedScaffolds: [shared.database.transactions]
+    freshnessClass: ecosystem-choice
+
+  - id: go.distributed.rpc
+    name: Service-to-service RPC
+    dimension: backend
+    description: Define services in Protocol Buffers and serve and call them with Connect or gRPC, using deadlines, status codes, interceptors, and backward-compatible schema evolution.
+    prerequisites: [go.backend.http-stdlib, go.runtime.context, go.language.errors]
+    sharedScaffolds: [shared.api-design]
+    freshnessClass: ecosystem-choice
+
+  - id: go.distributed.service-boundaries
+    name: Service boundaries and when to split
+    dimension: architecture
+    description: Decide whether and where to split a service by ownership, data, and failure isolation, extract a service without creating a distributed monolith, and keep the monolith when a split buys nothing.
+    prerequisites: [go.architecture.packages, go.distributed.rpc]
+    sharedScaffolds: [shared.architecture.modularity]
+    productionReadyRequires:
+      - independent design-review evidence
+    freshnessClass: stable-concept
+
+  - id: go.distributed.outbox
+    name: Transactional outbox and at-least-once delivery
+    dimension: architecture
+    description: Commit state changes and the messages announcing them together with a transactional outbox, deliver at least once to idempotent consumers, and route poison messages to a dead-letter queue.
+    prerequisites: [go.database.transactions, go.distributed.messaging]
+    sharedScaffolds: [shared.database.transactions, shared.distributed-systems.reliability]
+    productionReadyRequires:
+      - tested redelivery and failure-path evidence
+    freshnessClass: stable-concept
+
+  # Systems route: performance and cloud-native operations
+  - id: go.performance.pgo-gc-tuning
+    name: Profile-guided optimization and GC tuning
+    dimension: performance
+    description: Apply profile-guided optimization from representative production CPU profiles and tune the garbage collector with GOGC and GOMEMLIMIT against measured latency and memory, confirming each change by measurement.
+    prerequisites: [go.performance.pprof, go.performance.benchmarking]
+    productionReadyRequires:
+      - before-and-after measurement evidence
+    freshnessClass: version-sensitive-language-runtime
+
+  - id: go.operations.kubernetes
+    name: Kubernetes deployment
+    dimension: production
+    description: Deploy Go services to Kubernetes with Deployments and Services, readiness and liveness probes wired to the service lifecycle, termination grace periods above the shutdown timeout, resource requests and limits the Go runtime honours, configuration and Secrets, and rolling updates.
+    prerequisites: [go.production.lifecycle, go.production.configuration, go.operations.container]
+    sharedScaffolds: [shared.cloud, shared.deployment]
+    productionReadyRequires:
+      - deployed-service evidence
+      - failure/recovery reasoning
+    freshnessClass: operational-platform
+
+  - id: go.operations.kubernetes-client
+    name: Kubernetes API clients
+    dimension: production
+    description: Work with the Kubernetes API from Go through client-go typed and dynamic clients, informers and caches, and level-triggered reconcile loops fed by work queues.
+    prerequisites: [go.concurrency.structured, go.operations.kubernetes]
+    sharedScaffolds: [shared.cloud]
+    freshnessClass: operational-platform
+
+  - id: go.operations.operators
+    name: Kubernetes operators
+    dimension: production
+    description: Build an operator with custom resources and controller-runtime, using idempotent reconciliation, status conditions, finalizers, owner references, and admission webhooks.
+    prerequisites: [go.operations.kubernetes-client]
+    sharedScaffolds: [shared.cloud]
+    productionReadyRequires:
+      - deployed-service evidence
+      - failure/recovery reasoning
+    freshnessClass: operational-platform
+
+  # Laravel for Go (go.laravel.com, beta 0.x): the framework route.
+  # The stdlib competencies above stay the foundation and are prerequisites
+  # here; go.backend.routing-middleware and go.architecture.abstraction still
+  # hold. These competencies teach the framework on top of net/http and
+  # context, and how each Laravel PHP habit translates to idiomatic Go.
+  - id: go.laravel.app-structure
+    name: Laravel for Go application structure
+    dimension: tooling
+    description: Create, run, and build a Laravel for Go application as one compiled binary, using the skeleton's explicit registries for routes, middleware, jobs, listeners, commands, and migrations, the Laravel CLI dev loop, and the standard Go toolchain.
+    prerequisites: [go.language.packages-modules, go.tooling.build-static-analysis]
+    freshnessClass: ecosystem-choice
+
+  - id: go.laravel.context-lifecycle
+    name: Configuration, request lifecycle, and the context carrier
+    dimension: runtime
+    description: Read typed configuration, follow a request through global, group, and route middleware to its handler, and pass the request or callback context into every database, cache, queue, and mail call, knowing cancellation stops only code that observes the context.
+    prerequisites: [go.runtime.context, go.production.configuration, go.laravel.app-structure]
+    sharedScaffolds: [shared.concurrency.cancellation]
+    freshnessClass: ecosystem-choice
+
+  - id: go.laravel.services
+    name: Services without a container
+    dimension: architecture
+    description: Build shared dependencies once in the services constructor and fetch them from the context instead of a service container or facades, keeping services and configuration goroutine-safe because one long-lived process serves every request.
+    prerequisites: [go.concurrency.sync, go.laravel.context-lifecycle]
+    sharedScaffolds: [shared.architecture.dependency-direction]
+    freshnessClass: ecosystem-choice
+
+  - id: go.laravel.routing-handlers
+    name: Routes, handlers, and middleware
+    dimension: backend
+    description: Define named, constrained, and resource routes, write handlers that take a request and return a response, order typed middleware, and mount standard net/http handlers and middleware where the framework's own do not fit.
+    prerequisites: [go.backend.routing-middleware, go.laravel.app-structure]
+    freshnessClass: ecosystem-choice
+
+  - id: go.laravel.requests-validation
+    name: Requests, validation, responses, and URLs
+    dimension: backend
+    description: Bind query, form, and JSON input into form structs with typed field rules and authorization instead of mass assignment, return JSON, view, redirect, and streamed responses, and generate route and signed URLs.
+    prerequisites: [go.backend.validation-contracts, go.language.generics, go.laravel.routing-handlers]
+    freshnessClass: ecosystem-choice
+
+  - id: go.laravel.web-state
+    name: Sessions, cookies, and CSRF
+    dimension: backend
+    description: Use sessions, flash data, encrypted cookies, and CSRF protection on web routes only, and keep webhooks and APIs on routes that verify their own signatures.
+    prerequisites: [go.laravel.routing-handlers]
+    sharedScaffolds: [shared.security.authentication]
+    freshnessClass: security-sensitive
+
+  - id: go.laravel.errors-observability
+    name: Errors, logging, and tracing
+    dimension: production
+    description: Return errors that map to HTTP statuses, report server errors through the framework rather than logging them, log with context-carrying slog calls, and enable OpenTelemetry export through the standard OTEL environment variables.
+    prerequisites: [go.language.errors, go.production.observability, go.laravel.routing-handlers]
+    sharedScaffolds: [shared.observability]
+    freshnessClass: ecosystem-choice
+
+  - id: go.laravel.migrations-schema
+    name: Schema, forward-only migrations, and seeding
+    dimension: database
+    description: Configure database connections, define tables with the schema builder in compiled-in, context-taking migrations that only run forward (undo is a new migration, never a rollback), model nullable columns as pointers, and seed data.
+    prerequisites: [go.database.migrations, go.laravel.context-lifecycle]
+    freshnessClass: ecosystem-choice
+
+  - id: go.laravel.queries-transactions
+    name: Query builder, pagination, and transactions
+    dimension: database
+    description: Query with the typed builder and generic select helpers, paginate, stream large results with iterator-based chunking, and run transactions passing the callback's context so every statement joins the transaction.
+    prerequisites: [go.database.transactions, go.language.iteration-modern, go.laravel.context-lifecycle, go.laravel.migrations-schema]
+    sharedScaffolds: [shared.database.transactions]
+    freshnessClass: ecosystem-choice
+
+  - id: go.laravel.models
+    name: Models, factories, and model events
+    dimension: idiomatic
+    description: Model rows as plain tagged structs, write them from validated forms rather than mass assignment, use model hooks and events, and build test data with factories and states.
+    prerequisites: [go.laravel.requests-validation, go.laravel.queries-transactions]
+    freshnessClass: ecosystem-choice
+
+  - id: go.laravel.relationships-search
+    name: Relationships, eager loading, and search
+    dimension: database
+    description: Declare relationships with struct tags, eager-load explicitly because reading a relationship never queries, handle many-to-many and polymorphic relations, and keep search indexes in sync after commit.
+    prerequisites: [go.laravel.models]
+    freshnessClass: ecosystem-choice
+
+  - id: go.laravel.inertia-frontend
+    name: Inertia frontend, Vite, and head metadata
+    dimension: backend
+    description: Render Inertia pages from handlers with shared, deferred, and lazy props, build frontend assets with Vite, and set typed head and structured-data metadata.
+    prerequisites: [go.laravel.requests-validation]
+    freshnessClass: ecosystem-choice
+
+  - id: go.laravel.views-templates
+    name: Server-rendered views
+    dimension: backend
+    description: Render compiled-in html/template views with the framework's helpers, knowing templates fail on missing fields and production reads views and the asset manifest once.
+    prerequisites: [go.laravel.requests-validation]
+    freshnessClass: ecosystem-choice
+
+  - id: go.laravel.authentication
+    name: Authentication, passwords, and email verification
+    dimension: backend
+    description: Authenticate the application's user type with sessions, protect routes, check credentials, run password resets and email verification, and normalize identifiers the database compares case-sensitively.
+    prerequisites: [go.backend.auth-security, go.laravel.web-state, go.laravel.models]
+    sharedScaffolds: [shared.security.authentication]
+    productionReadyRequires:
+      - current-source security verification
+      - tested failure-path evidence
+    freshnessClass: security-sensitive
+
+  - id: go.laravel.authorization
+    name: Authorization as typed abilities
+    dimension: backend
+    description: Express policies as typed ability functions checked in handlers and templates, returning denials distinctly so unexpected policy errors surface as server errors rather than 403s.
+    prerequisites: [go.laravel.authentication]
+    sharedScaffolds: [shared.security.authorization]
+    productionReadyRequires:
+      - current-source security verification
+      - tested failure-path evidence
+    freshnessClass: security-sensitive
+
+  - id: go.laravel.encryption-hashing
+    name: Encryption and hashing
+    dimension: backend
+    description: Encrypt values and model fields with the application key and cipher, rotate keys through previous keys, and hash and verify secrets within the configured algorithm's limits.
+    prerequisites: [go.laravel.models]
+    productionReadyRequires:
+      - current-source security verification
+    freshnessClass: security-sensitive
+
+  - id: go.laravel.social-login
+    name: Social login
+    dimension: backend
+    description: Sign users in through OAuth providers and link provider accounts to existing users only through a verified email address.
+    prerequisites: [go.laravel.authentication]
+    sharedScaffolds: [shared.security.authentication]
+    productionReadyRequires:
+      - current-source security verification
+    freshnessClass: security-sensitive
+
+  - id: go.laravel.queues-events
+    name: Queues, jobs, and events
+    dimension: backend
+    description: Write idempotent jobs as registered structs, dispatch, chain, batch, and debounce them on the database, Redis, or SQS drivers, keep queued payloads decodable across renames, register every listener explicitly, and rely on dispatch waiting for the transaction to commit.
+    prerequisites: [go.laravel.services, go.laravel.queries-transactions]
+    sharedScaffolds: [shared.distributed-systems.reliability]
+    freshnessClass: ecosystem-choice
+
+  - id: go.laravel.workflows
+    name: Durable workflows
+    dimension: architecture
+    description: Build durable multi-step workflows from steps, sleeps, and waits, keep saved step data decodable across deploys, and test workflows on the memory store.
+    prerequisites: [go.laravel.queues-events]
+    freshnessClass: ecosystem-choice
+
+  - id: go.laravel.scheduling-console
+    name: Scheduler, console commands, tasks, and processes
+    dimension: runtime
+    description: Schedule recurring work in UTC knowing missed runs are not caught up, write console commands with standard flag sets, run in-process concurrent tasks knowing they are goroutines that are not retried, and run external processes.
+    prerequisites: [go.concurrency.structured, go.laravel.queues-events]
+    freshnessClass: ecosystem-choice
+
+  - id: go.laravel.cache-redis
+    name: Cache, Redis, rate limiting, and feature flags
+    dimension: backend
+    description: Use cache remember, flexible refresh, and locks, Redis directly, token-bucket rate limiting, and feature flags, choosing shared stores over per-process memory stores when more than one process runs.
+    prerequisites: [go.backend.caching, go.laravel.services]
+    freshnessClass: ecosystem-choice
+
+  - id: go.laravel.storage-http-client
+    name: File storage and the HTTP client
+    dimension: backend
+    description: Store files on local or S3-compatible disks with safe paths and generated names, and call external APIs with the framework's HTTP client, checking non-2xx responses, retrying only idempotent calls, and faking requests in tests.
+    prerequisites: [go.backend.http-stdlib, go.laravel.services]
+    freshnessClass: ecosystem-choice
+
+  - id: go.laravel.notifications
+    name: Mail, notifications, Slack, and SMS
+    dimension: backend
+    description: Send and queue mail and multi-channel notifications, knowing which sends wait for the surrounding transaction to commit and which go out immediately.
+    prerequisites: [go.laravel.queues-events]
+    freshnessClass: ecosystem-choice
+
+  - id: go.laravel.support-helpers
+    name: Time, lottery, and string helpers
+    dimension: idiomatic
+    description: Read the current time through the context's clock so tests can move it, compare times with Equal, draw context-aware lotteries, and use the string and number helpers, rounding decimals before converting money.
+    prerequisites: [go.laravel.context-lifecycle]
+    freshnessClass: ecosystem-choice
+
+  - id: go.laravel.realtime
+    name: Broadcasting and WebSockets
+    dimension: backend
+    description: Broadcast events on public, private, and presence channels with explicit channel authorization, run the local Reverb server in development, and plan a Pusher-protocol server for production.
+    prerequisites: [go.laravel.queues-events, go.laravel.authorization]
+    freshnessClass: ecosystem-choice
+
+  - id: go.laravel.testing
+    name: Testing a Laravel for Go application
+    dimension: testing
+    description: Test through the framework's per-test application with a rolled-back database, HTTP and Inertia assertions, acting-as users, time travel, and fakes for mail, queues, events, and the HTTP client, running tests in parallel.
+    prerequisites: [go.testing.unit, go.testing.integration, go.laravel.routing-handlers]
+    sharedScaffolds: [shared.testing.integration]
+    freshnessClass: ecosystem-choice
+
+  - id: go.laravel.packages
+    name: Laravel for Go packages
+    dimension: architecture
+    description: Write reusable packages that add routes, migrations, commands, and services through the registrar, installed explicitly because nothing is auto-discovered.
+    prerequisites: [go.laravel.services]
+    sharedScaffolds: [shared.architecture.modularity]
+    freshnessClass: ecosystem-choice
+
+  - id: go.laravel.deployment
+    name: Deploying a Laravel for Go application
+    dimension: production
+    description: Ship one binary with built assets behind trusted proxies, migrate before replacing processes, run web, worker, scheduler, and realtime roles with stop timeouts above the shutdown and job timeouts, and restart workers on every deploy because they keep running the binary they started with.
+    prerequisites: [go.production.lifecycle, go.operations.container, go.laravel.scheduling-console]
+    sharedScaffolds: [shared.deployment]
+    productionReadyRequires:
+      - deployed-service evidence
+      - failure/recovery reasoning
+    freshnessClass: operational-platform
+
+  - id: go.laravel.porting
+    name: Porting a Laravel PHP application
+    dimension: architecture
+    description: Port a slice of a Laravel PHP application, translating each PHP habit (per-request process, service container, facades, mass assignment, lazy loading, rollback migrations, ambient state) to its Laravel for Go form instead of copying it.
+    prerequisites: [go.laravel.models, go.laravel.queues-events, go.laravel.testing]
+    productionReadyRequires:
+      - independent design-review evidence
+    freshnessClass: ecosystem-choice
+
+  # Beyond the backend: client surfaces with a Go core
+  - id: go.clients.desktop
+    name: Desktop applications with a Go backend
+    dimension: architecture
+    description: Build a desktop application with a Go backend and a web frontend through Wails, using Go-JavaScript bindings, native menus and tray, packaging, and updates.
+    prerequisites: [go.language.interfaces, go.runtime.context]
+    freshnessClass: ecosystem-choice
+
+  - id: go.clients.terminal-ui
+    name: Terminal user interfaces
+    dimension: architecture
+    description: Build interactive terminal UIs with Bubble Tea's model-update-view architecture, commands for asynchronous work, and composable components and styles.
+    prerequisites: [go.language.interfaces, go.concurrency.channels]
+    freshnessClass: ecosystem-choice
+
+  - id: go.clients.wasm
+    name: Go compiled to WebAssembly
+    dimension: tooling
+    description: Compile Go to WebAssembly for the browser, call JavaScript through syscall/js, and weigh binary size and runtime limits against a JavaScript frontend.
+    prerequisites: [go.language.packages-modules]
+    freshnessClass: version-sensitive-language-runtime

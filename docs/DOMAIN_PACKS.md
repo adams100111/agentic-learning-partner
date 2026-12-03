@@ -30,6 +30,8 @@ go.database.pgx
 go.production.observability
 ```
 
+A framework built on the language is an area of the language's pack, not a pack of its own (ADR-0063). Laravel for Go is `go.laravel.*`, with the Go stdlib competencies as its prerequisites.
+
 ### Transfer mapping
 
 What shared/prior skills may accelerate teaching without being treated as domain proof.
