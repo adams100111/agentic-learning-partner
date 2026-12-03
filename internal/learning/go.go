@@ -62,15 +62,16 @@ func (p GoPlanner) Build(asOf time.Time, limit int) (ReviewQueue, Plan, error) {
 		}
 	}
 
+	before := packSequence(pack)
 	sort.Slice(queue.Items, func(i, j int) bool {
 		if queue.Items[i].Priority == queue.Items[j].Priority {
-			return queue.Items[i].Competency < queue.Items[j].Competency
+			return before(queue.Items[i].Competency, queue.Items[j].Competency)
 		}
 		return queue.Items[i].Priority > queue.Items[j].Priority
 	})
 	sort.Slice(plan.Items, func(i, j int) bool {
 		if plan.Items[i].Priority == plan.Items[j].Priority {
-			return plan.Items[i].Competency < plan.Items[j].Competency
+			return before(plan.Items[i].Competency, plan.Items[j].Competency)
 		}
 		return plan.Items[i].Priority > plan.Items[j].Priority
 	})
@@ -230,6 +231,41 @@ func consumptionMode(current state.ProjectedCompetency, known, due bool) (string
 		return "skip", "production-ready and sufficiently fresh"
 	default:
 		return "full", "no reliable demonstrated level"
+	}
+}
+
+// packSequence orders competencies of equal priority the way the pack
+// teaches them: prerequisite depth, then pack area (Pack.AreaRank), then
+// position in the pack. A competency therefore never precedes one of its
+// prerequisites, and framework or elective areas come after the foundations.
+func packSequence(pack domain.Pack) func(left, right string) bool {
+	byID := make(map[string]domain.Competency, len(pack.Competencies))
+	position := make(map[string]int, len(pack.Competencies))
+	for index, competency := range pack.Competencies {
+		byID[competency.ID] = competency
+		position[competency.ID] = index
+	}
+	depth := map[string]int{}
+	var depthOf func(string) int
+	depthOf = func(id string) int {
+		if value, ok := depth[id]; ok {
+			return value
+		}
+		level := 0
+		for _, prerequisite := range byID[id].Prerequisites {
+			level = max(level, depthOf(prerequisite)+1) // the pack validates the graph as acyclic
+		}
+		depth[id] = level
+		return level
+	}
+	return func(left, right string) bool {
+		if l, r := depthOf(left), depthOf(right); l != r {
+			return l < r
+		}
+		if l, r := pack.AreaRank(left), pack.AreaRank(right); l != r {
+			return l < r
+		}
+		return position[left] < position[right]
 	}
 }
 
