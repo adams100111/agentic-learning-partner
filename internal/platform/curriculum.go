@@ -26,6 +26,19 @@ type Curriculum struct {
 	Mapping       *MappingRef
 	Phases        []Phase
 	Items         []Item
+	// Routes are the target's optional course routes; nil when it has none.
+	Routes []Route
+}
+
+// Route is a platform-declared ordered path through a target's phases that a
+// learner picks. Prerequisite is the opaque ID of a prerequisite course: it
+// guides and never blocks.
+type Route struct {
+	ID           string   `json:"id"`
+	Title        string   `json:"title"`
+	Description  string   `json:"description,omitempty"`
+	Prerequisite string   `json:"prerequisite,omitempty"`
+	Phases       []string `json:"phases"`
 }
 
 // MappingRef points at the platform-owned content mapping for a target.
@@ -69,6 +82,7 @@ type exportTarget struct {
 	Phases      []Phase      `json:"phases"`
 	Items       []exportItem `json:"items"`
 	Mapping     *MappingRef  `json:"mapping"`
+	Routes      []Route      `json:"routes"`
 }
 
 type exportItem struct {
@@ -148,6 +162,23 @@ func buildCurriculum(export curriculumExport, target exportTarget, expect Export
 		ContentHash:   target.ContentHash,
 		Mapping:       target.Mapping,
 		Phases:        append([]Phase{}, target.Phases...),
+		Routes:        target.Routes,
+	}
+	routes := make(map[string]bool, len(target.Routes))
+	for _, route := range target.Routes {
+		if routes[route.ID] {
+			problems = append(problems, fmt.Sprintf("route %q is declared more than once", route.ID))
+		}
+		routes[route.ID] = true
+		if route.Prerequisite == target.ID {
+			problems = append(problems, fmt.Sprintf("route %q names its own course %q as its prerequisite", route.ID, target.ID))
+		}
+		// The schema already rejects a phase repeated within a route (uniqueItems).
+		for _, phase := range route.Phases {
+			if !phases[phase] {
+				problems = append(problems, fmt.Sprintf("route %q references undeclared phase %q", route.ID, phase))
+			}
+		}
 	}
 	seen := make(map[string]bool, len(target.Items))
 	for _, raw := range target.Items {

@@ -221,6 +221,7 @@ type inspectOutput struct {
 	Mapping          *platform.MappingRef         `json:"mapping"`
 	Phases           []platform.Phase             `json:"phases"`
 	Items            []inspectItem                `json:"items"`
+	Routes           []platform.Route             `json:"routes,omitempty"`
 }
 
 type inspectSource struct {
@@ -321,6 +322,7 @@ func runPlatformInspect(a App, adapter platform.Adapter, target string, flags pl
 		Mapping:               curriculum.Mapping,
 		Phases:                curriculum.Phases,
 		Items:                 make([]inspectItem, 0, len(curriculum.Items)),
+		Routes:                curriculum.Routes,
 	}
 	for _, item := range curriculum.Items {
 		output.Items = append(output.Items, inspectItem{Ref: item.Ref, Kind: item.Kind, Phase: item.Phase, Title: item.Title, Parent: item.Parent})

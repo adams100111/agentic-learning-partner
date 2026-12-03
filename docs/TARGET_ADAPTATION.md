@@ -8,7 +8,7 @@ Every command takes `--adapter ID`, requires the capabilities the adapter declar
 
 | Command | Flags besides `--adapter` | Capabilities | Documented in |
 |---|---|---|---|
-| `inspect` | `--target --curriculum` | Curriculum Reader | target structure from the curriculum export (Q37) and `authoringTarget` ([Authoring Plans](#authoring-plans-and-authoring-intent)) |
+| `inspect` | `--target --curriculum` | Curriculum Reader | target structure from the curriculum export (Q37), its course `routes` when it declares any, and `authoringTarget` ([Authoring Plans](#authoring-plans-and-authoring-intent)) |
 | `mapping validate` | `--target --curriculum --mapping` | Content Mapper, Curriculum Reader | [`PLATFORM_MAPPING.md`](PLATFORM_MAPPING.md#validation-alp-platform-mapping-validate) |
 | `account link` | `--instance --user --confirm [--workspace]` — **no `--target`** | Activity Source | [Platform Account Link](integrations/PYLEARN_EXPORT.md#platform-account-link) |
 | `import` | `--target --curriculum --mapping --export [--cursor] [--workspace]` | Activity Source, Content Mapper, Curriculum Reader | [Import](integrations/PYLEARN_EXPORT.md#import) |

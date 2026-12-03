@@ -17,6 +17,24 @@
   "additionalProperties": false,
   "$defs": {
     "hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "route": {
+      "type": "object",
+      "required": ["id", "title", "phases"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Route ID, unique within the target."},
+        "title": {"type": "string", "minLength": 1},
+        "description": {"type": "string"},
+        "prerequisite": {"type": "string", "minLength": 1, "description": "Opaque ID of a prerequisite course: expected to be finished first; it guides and never blocks. Never the target itself."},
+        "phases": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "The route's phases in order; each names a phase of this target.",
+          "items": {"type": "string", "minLength": 1}
+        }
+      },
+      "additionalProperties": false
+    },
     "target": {
       "type": "object",
       "required": ["id", "contentHash", "phases", "items"],
@@ -52,6 +70,11 @@
             },
             "additionalProperties": false
           }
+        },
+        "routes": {
+          "type": "array",
+          "description": "Optional ordered paths through the target's phases that a learner picks (a course route). Omitted when the target declares none.",
+          "items": {"$ref": "#/$defs/route"}
         },
         "mapping": {
           "description": "Platform-owned content-to-competency mapping for this target; absent when the target is unmapped.",

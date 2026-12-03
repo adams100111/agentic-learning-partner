@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -274,6 +275,46 @@ func TestPlatformInspectRejectsInvalidCurriculumExports(t *testing.T) {
 			export:  `{"schemaVersion": 1, "platform": "pylearn", "targets": [{"id": "go", "contentHash": "` + opaqueHash + `", "phases": [], "items": [{"id": "go-a1", "kind": "lesson"}]}]}`,
 			problem: `item "go-a1" has neither a phase nor a parent`,
 		},
+		"route id not a slug": {
+			export:  `{"schemaVersion": 1, "platform": "pylearn", "targets": [{"id": "go", "contentHash": "` + opaqueHash + `", "phases": [{"id": "L"}, {"id": "LA"}], "items": [], "routes": [{"id": "Laravel Route", "title": "Laravel", "phases": ["L"]}]}]}`,
+			problem: `'Laravel Route' does not match pattern '^[a-z][a-z0-9-]*$'`,
+		},
+		"route without title": {
+			export:  `{"schemaVersion": 1, "platform": "pylearn", "targets": [{"id": "go", "contentHash": "` + opaqueHash + `", "phases": [{"id": "L"}, {"id": "LA"}], "items": [], "routes": [{"id": "laravel", "phases": ["L"]}]}]}`,
+			problem: `/targets/0/routes/0': missing property 'title'`,
+		},
+		"route with empty title": {
+			export:  `{"schemaVersion": 1, "platform": "pylearn", "targets": [{"id": "go", "contentHash": "` + opaqueHash + `", "phases": [{"id": "L"}, {"id": "LA"}], "items": [], "routes": [{"id": "laravel", "title": "", "phases": ["L"]}]}]}`,
+			problem: `/targets/0/routes/0/title': minLength`,
+		},
+		"route without phases": {
+			export:  `{"schemaVersion": 1, "platform": "pylearn", "targets": [{"id": "go", "contentHash": "` + opaqueHash + `", "phases": [{"id": "L"}, {"id": "LA"}], "items": [], "routes": [{"id": "laravel", "title": "Laravel"}]}]}`,
+			problem: `/targets/0/routes/0': missing property 'phases'`,
+		},
+		"route with no phases": {
+			export:  `{"schemaVersion": 1, "platform": "pylearn", "targets": [{"id": "go", "contentHash": "` + opaqueHash + `", "phases": [{"id": "L"}, {"id": "LA"}], "items": [], "routes": [{"id": "laravel", "title": "Laravel", "phases": []}]}]}`,
+			problem: `/targets/0/routes/0/phases': minItems`,
+		},
+		"route repeating a phase": {
+			export:  `{"schemaVersion": 1, "platform": "pylearn", "targets": [{"id": "go", "contentHash": "` + opaqueHash + `", "phases": [{"id": "L"}, {"id": "LA"}], "items": [], "routes": [{"id": "laravel", "title": "Laravel", "phases": ["L", "L"]}]}]}`,
+			problem: `/targets/0/routes/0/phases': items at 0 and 1 are equal`,
+		},
+		"route with an unknown field": {
+			export:  `{"schemaVersion": 1, "platform": "pylearn", "targets": [{"id": "go", "contentHash": "` + opaqueHash + `", "phases": [{"id": "L"}, {"id": "LA"}], "items": [], "routes": [{"id": "laravel", "title": "Laravel", "phases": ["L"], "level": 2}]}]}`,
+			problem: `additional properties 'level' not allowed`,
+		},
+		"duplicate route id": {
+			export:  `{"schemaVersion": 1, "platform": "pylearn", "targets": [{"id": "go", "contentHash": "` + opaqueHash + `", "phases": [{"id": "L"}, {"id": "LA"}], "items": [], "routes": [{"id": "laravel", "title": "Laravel", "phases": ["L"]}, {"id": "laravel", "title": "Laravel again", "phases": ["LA"]}]}]}`,
+			problem: `route "laravel" is declared more than once`,
+		},
+		"route naming an undeclared phase": {
+			export:  `{"schemaVersion": 1, "platform": "pylearn", "targets": [{"id": "go", "contentHash": "` + opaqueHash + `", "phases": [{"id": "L"}, {"id": "LA"}], "items": [], "routes": [{"id": "laravel", "title": "Laravel", "phases": ["L", "Z"]}]}]}`,
+			problem: `route "laravel" references undeclared phase "Z"`,
+		},
+		"route that is its own prerequisite": {
+			export:  `{"schemaVersion": 1, "platform": "pylearn", "targets": [{"id": "go", "contentHash": "` + opaqueHash + `", "phases": [{"id": "L"}, {"id": "LA"}], "items": [], "routes": [{"id": "laravel", "title": "Laravel", "prerequisite": "go", "phases": ["L"]}]}]}`,
+			problem: `route "laravel" names its own course "go" as its prerequisite`,
+		},
 		"malformed content hash": {
 			export:  `{"schemaVersion": 1, "platform": "pylearn", "targets": [{"id": "go", "contentHash": "md5:abc", "phases": [], "items": []}]}`,
 			problem: "contentHash",
@@ -300,5 +341,39 @@ func TestPlatformInspectRejectsInvalidCurriculumExports(t *testing.T) {
 				t.Fatalf("problems %#v do not mention %q", problems, tc.problem)
 			}
 		})
+	}
+}
+
+func TestPlatformInspectReportsCourseRoutes(t *testing.T) {
+	export := writeExport(t, `{
+  "schemaVersion": 1,
+  "platform": "pylearn",
+  "targets": [{
+    "id": "go",
+    "contentHash": "`+opaqueHash+`",
+    "phases": [{"id": "A"}, {"id": "L"}, {"id": "LA"}],
+    "items": [{"id": "go-a1", "kind": "lesson", "phase": "A"}],
+    "routes": [
+      {"id": "laravel", "title": "Laravel for Go", "description": "After Go, adapted: the framework, then port your own app.", "prerequisite": "go-alp", "phases": ["L", "LA"]},
+      {"id": "core", "title": "Core", "phases": ["A"]}
+    ]
+  }]
+}`)
+	result := runPlatform(t, App{}, "inspect", "--adapter", "pylearn", "--target", "go", "--curriculum", export)
+	if result.code != 0 {
+		t.Fatalf("exit code = %d, stderr = %s, stdout = %s", result.code, result.stderr, result.stdout)
+	}
+	want := []any{
+		map[string]any{"id": "laravel", "title": "Laravel for Go", "description": "After Go, adapted: the framework, then port your own app.", "prerequisite": "go-alp", "phases": []any{"L", "LA"}},
+		map[string]any{"id": "core", "title": "Core", "phases": []any{"A"}},
+	}
+	if got := decodeJSON(t, result.stdout)["routes"]; !reflect.DeepEqual(got, want) {
+		t.Fatalf("routes = %#v, want %#v", got, want)
+	}
+
+	// A target without routes reports none (the field is omitted).
+	plain := runPlatform(t, App{}, "inspect", "--adapter", "pylearn", "--target", "go", "--curriculum", pylearnCurriculumFixture)
+	if _, has := decodeJSON(t, plain.stdout)["routes"]; has {
+		t.Fatalf("export without routes reported routes: %s", plain.stdout)
 	}
 }
