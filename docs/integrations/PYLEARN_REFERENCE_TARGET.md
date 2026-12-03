@@ -91,6 +91,29 @@ The 2026-10 platform adaptation grill settled every gap below. Spec: adams100111
   Since PyLearn #44, `gate:reels --json`, `lint:lessons --json` and `validate:platform --target <id>` emit Platform Gate Results; the PyLearn adapter declares Platform Validator and `alp platform gates record` consumes the `validate:platform` JSON as is (ALP #73).
 - All content is static MDX shared by every user.
 
+## Realization provenance and platform revisions
+
+PyLearn keeps a public provenance record per ALP-authored course (for `go-alp`, `docs/go-alp/PROVENANCE.md` in the PyLearn repo). It has one section per realized unit: the reel, the unit and curriculum specification citations (ID, version, content hash), the authoring intent, the teaching intent, the toolchain, and a claims table:
+
+| Statement in the lesson | Source | Version | Verified |
+|---|---|---|---|
+
+A later Authoring Plan that re-realizes a unit at a new specification version adds a new section. Existing sections are never edited.
+
+A **platform revision** is a change PyLearn makes to an already realized unit outside an Authoring Plan, for example a fix from an independent content review: wording, a re-verified claim, a corrected snippet. PyLearn appends a platform revision entry under the unit's section, below every earlier entry, and never edits earlier entries. Each entry records:
+
+- the lesson ID (the unit's declared-stable lesson `id`);
+- the date (`YYYY-MM-DD`);
+- what changed and why (the review finding it fixes);
+- the claims re-verified, as a claims table in the format above (a claim the revision did not touch is not repeated);
+- the target's new curriculum export `contentHash` (`export:curriculum --course <id>` after the change).
+
+How ALP treats it:
+
+- **Platform provenance, not learner evidence and not a new realization.** ALP evidence is observed learner behaviour ([GLOSSARY](../../GLOSSARY.md#evidence)), so a revision writes no evidence. There is no Authoring Plan, `gates record` or realization report for it. The unit's Realization Link stays as recorded: it cites the specification version and the declared-stable items, which a revision keeps. PyLearn's own gates still pass before the change merges.
+- **No re-plan needed.** ALP sees the revision only as a new curriculum export `contentHash`. That hash is provenance in a specification, not a material field ([TARGET_ADAPTATION.md](../TARGET_ADAPTATION.md#curriculum-and-learning-unit-specifications)), so the next `alp platform plan` keeps every specification version (`unchanged` or `held` as before), authors nothing, and moves only the projection `revision`. `TestPlatformRevisionOfRealizedContentIsNotANewRealization` (`internal/cli/platform_gates_test.go`) pins this.
+- **When it is more than a revision.** A change that alters the unit's competency coverage (adds, removes or re-roles a mapped item, such as a new or dropped quiz) also changes the platform mapping file, which `gate:alp-mapping` validates. Run `alp platform plan` after it. ALP reports the material change on the realized unit as `held` with its `heldFields` until new learner evidence links to it. Then it writes a new specification version, and its Authoring Plan's realization adds a new section to the provenance record. A change that removes or renames one of the unit's declared-stable items is not a platform revision. It changes what realized the unit and must go through an Authoring Plan.
+
 ## Existing PyLearn Go course
 
 The current Go curriculum is already substantial and should be treated as:

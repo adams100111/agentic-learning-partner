@@ -8,7 +8,7 @@ Every command takes `--adapter ID`, requires the capabilities the adapter declar
 
 | Command | Flags besides `--adapter` | Capabilities | Documented in |
 |---|---|---|---|
-| `inspect` | `--target --curriculum` | Curriculum Reader | target structure from the curriculum export (Q37) and `authoringTarget` ([Authoring Plans](#authoring-plans-and-authoring-intent)) |
+| `inspect` | `--target --curriculum` | Curriculum Reader | target structure from the curriculum export (Q37), its course `routes` when it declares any, and `authoringTarget` ([Authoring Plans](#authoring-plans-and-authoring-intent)) |
 | `mapping validate` | `--target --curriculum --mapping` | Content Mapper, Curriculum Reader | [`PLATFORM_MAPPING.md`](PLATFORM_MAPPING.md#validation-alp-platform-mapping-validate) |
 | `account link` | `--instance --user --confirm [--workspace]` — **no `--target`** | Activity Source | [Platform Account Link](integrations/PYLEARN_EXPORT.md#platform-account-link) |
 | `import` | `--target --curriculum --mapping --export [--cursor] [--workspace]` | Activity Source, Content Mapper, Curriculum Reader | [Import](integrations/PYLEARN_EXPORT.md#import) |
@@ -227,6 +227,8 @@ alp platform gates record --adapter pylearn --target go-alp --curriculum curricu
 - `specifications/realizations/<rlz_id>.json` (`schemas/realization-link.schema.json`), one per realized unit version: the Realization Link with `unit`, `plan`, `gateRecord`, `root` (the unit-level item), every realizing `items` entry as a namespaced `{platform, target, item}`, and the unit's `claims` with their `sources`. Specification versions stay immutable; the link is the record on the specification of what realized it.
 
 Output: `{schemaVersion, adapter, target, status: recorded|already-recorded, path, record, realizations}` (each realization with its `path`).
+
+**Platform revisions.** A later platform-side fix to realized content (wording, a re-verified claim, a corrected snippet) that keeps the unit's declared-stable items and competency coverage is a platform revision: platform provenance recorded by the platform, not learner evidence and not a new realization. It is never recorded with `gates record`, and the Realization Link stays. ALP sees only the new curriculum export `contentHash`, which is not a material field, so specification versions are kept. The entry format and the coverage-change case are in [PYLEARN_REFERENCE_TARGET.md](integrations/PYLEARN_REFERENCE_TARGET.md#realization-provenance-and-platform-revisions).
 
 ## Skills
 

@@ -602,3 +602,63 @@ func TestPlatformGatesRecordRefusesAnItemRealizingTwoUnits(t *testing.T) {
 		t.Fatalf("realized unit moved to another item exit = %d, error = %#v", moved.code, failure)
 	}
 }
+
+// A platform revision (a review fix to realized content: wording, a
+// re-verified claim, a corrected snippet) changes only the target's export
+// contentHash; its items and mapping stay. ALP treats it as platform
+// provenance: the realized units keep their specification versions, nothing
+// is authored or realized again, and only the projection revision moves.
+func TestPlatformRevisionOfRealizedContentIsNotANewRealization(t *testing.T) {
+	root := newLearnerWorkspace(t, "grace")
+	seedAssessment(t, root, "go.runtime.scheduler", "strong", "high", "2026-10-01T09:00:00Z")
+	skeleton := requirePlan(t, planNewTarget(t, root, "--intent", "target-skeleton"))
+	_, plan := authoringOf(t, skeleton)
+	planID := plan["id"].(string)
+	proposed := specsOf(t, skeleton).Units
+	curriculum, mapping, constraints := realizedGoALPFixtures(t)
+	public := plan["public"].(map[string]any)["units"].([]any)
+	report := map[string]any{"schemaVersion": 1, "plan": planID, "units": []any{
+		map[string]any{"unit": proposed[0].ID, "items": []any{"go-alp-s1-goroutines", "go-alp-s1-goroutines#quiz:lifetimes"}, "claims": claimsWithProvenance(public[0].(map[string]any))},
+		map[string]any{"unit": proposed[1].ID, "items": []any{"go-alp-s2-channels", "go-alp-s2-channels#quiz:ownership"}, "claims": claimsWithProvenance(public[1].(map[string]any))},
+	}}
+	requireRecorded(t, recordGates(t, root, "go-alp", curriculum, planID, publishableGoALPResult(t), "--realization", writeRealization(t, report)))
+	replan := func() map[string]any {
+		t.Helper()
+		return requirePlan(t, runPlatform(t, App{}, "plan", "--adapter", "pylearn", "--target", "go-alp", "--curriculum", curriculum,
+			"--mapping", mapping, "--constraints", constraints, "--workspace", root))
+	}
+	before := replan()
+	realizations := filesIn(t, filepath.Join(root, "specifications", "realizations"))
+
+	data, err := os.ReadFile(curriculum)
+	if err != nil {
+		t.Fatal(err)
+	}
+	revisedHash := "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+	if err := os.WriteFile(curriculum, []byte(strings.Replace(string(data), opaqueHash, revisedHash, 1)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	after := replan()
+
+	if !reflect.DeepEqual(specsOf(t, after), specsOf(t, before)) {
+		t.Fatalf("specifications after a platform revision = %#v, before = %#v", specsOf(t, after), specsOf(t, before))
+	}
+	for _, unit := range specsOf(t, after).Units {
+		if unit.Version != 1 || unit.Status == "revised" {
+			t.Fatalf("platform revision re-versioned %#v", unit)
+		}
+	}
+	if authoring, plan := authoringOf(t, after); authoring.Status != "nothing-to-author" || plan != nil {
+		t.Fatalf("authoring after a platform revision = %#v, plan = %#v", authoring, plan)
+	}
+	if files := filesIn(t, filepath.Join(root, "specifications", "units")); len(files) != 2 {
+		t.Fatalf("unit spec versions = %v", files)
+	}
+	if got := filesIn(t, filepath.Join(root, "specifications", "realizations")); !reflect.DeepEqual(got, realizations) {
+		t.Fatalf("realization links = %v, want %v", got, realizations)
+	}
+	if projectionOf(t, after)["revision"] == projectionOf(t, before)["revision"] {
+		t.Fatalf("projection revision did not move with the export contentHash")
+	}
+	requireValidWorkspace(t, root)
+}
