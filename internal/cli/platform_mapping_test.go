@@ -274,7 +274,7 @@ entries:
 	report := decodeReport(t, result)
 	assertProblems(t, report, []problem{
 		{Severity: "error", Code: "pack-version-out-of-range", Path: "/packs/0/packVersion",
-			Message: `mapping requires domain pack "go" >=1.0.0 <2.0.0, but ALP has version 0.1.0`},
+			Message: `mapping requires domain pack "go" >=1.0.0 <2.0.0, but ALP has version 0.1.1`},
 		{Severity: "error", Code: "competency-not-resolved", Path: "/entries/0/competencies/0/id", Item: "go-b1-goroutines",
 			Competency: "go.concurrency.goroutines", Message: `domain pack "go" is unavailable or incompatible`},
 	})

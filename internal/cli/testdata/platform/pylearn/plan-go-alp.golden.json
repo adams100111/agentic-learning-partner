@@ -9,7 +9,7 @@
   "projection": {
     "schemaVersion": 1,
     "id": "tap_052c4e3a6565c06aee6ea2b9",
-    "revision": "tapr_1c5d12b733cb10f7945ed86d",
+    "revision": "tapr_3a887d6dd7436c6341ed4d6e",
     "learnerId": "ada",
     "target": {
       "platform": "pylearn",
@@ -27,7 +27,7 @@
       "packs": [
         {
           "domain": "go",
-          "version": "0.1.0"
+          "version": "0.1.1"
         }
       ],
       "constraints": null,
@@ -144,7 +144,7 @@
     "curriculum": {
       "id": "cspec_052c4e3a6565c06aee6ea2b9",
       "version": 1,
-      "contentHash": "sha256:8a957a64d83b8a4646b673431c1a04ffb7950cabaf0ff5e81029603e21530108",
+      "contentHash": "sha256:72522a3c83a176fa0c4cc7e22f95a1aaff70013dd62c043d133ace540d7048cf",
       "path": "specifications/curricula/cspec_052c4e3a6565c06aee6ea2b9-v1.json",
       "status": "created",
       "title": "Go (ALP)"
@@ -153,7 +153,7 @@
       {
         "id": "uspec_6e83d32168cee92bf8868707",
         "version": 1,
-        "contentHash": "sha256:b901a9a0f041651798d640797ef8dd74670a4d00e5914c986138cd8d96955fc7",
+        "contentHash": "sha256:13750bed86c2a2e8b456d547af961ef126a2ac429c7579c22034ceb216850d5d",
         "path": "specifications/units/uspec_6e83d32168cee92bf8868707-v1.json",
         "status": "created",
         "title": "Goroutines and scheduler mental model",
@@ -168,7 +168,7 @@
       {
         "id": "uspec_b2a03a8be26712b138f2fcde",
         "version": 1,
-        "contentHash": "sha256:8999a7523d907828bc7703db1702d5e532103bb511d9315346cb8f669a3f0b23",
+        "contentHash": "sha256:f827f1424144ee67dd74843755e33d930a0fd0bcb55e9bc38cb9b85970902033",
         "path": "specifications/units/uspec_b2a03a8be26712b138f2fcde-v1.json",
         "status": "created",
         "title": "Goroutine Lifetimes",
@@ -188,7 +188,7 @@
       {
         "id": "uspec_7a65bbd33e705b1191f89d5a",
         "version": 1,
-        "contentHash": "sha256:158035272af82c9cde70a165933d21fb4803b2349574acec51aa44dc2323090f",
+        "contentHash": "sha256:0b816b43188439616be0e6714f446d31be873ed597023566229b7d287e2c67bb",
         "path": "specifications/units/uspec_7a65bbd33e705b1191f89d5a-v1.json",
         "status": "created",
         "title": "Generics",
@@ -208,7 +208,7 @@
       {
         "id": "uspec_14d290a7cdcac64bf5b33eff",
         "version": 1,
-        "contentHash": "sha256:6c07a9b6930e999ac1dd829110da9b39d28e53afa7933926d00fd107f37c8e6b",
+        "contentHash": "sha256:346c1fa6e1f9d5a229f185b5e8f5e2972d79f6f0f17363a8ba12383f2e5b4471",
         "path": "specifications/units/uspec_14d290a7cdcac64bf5b33eff-v1.json",
         "status": "created",
         "title": "Context and Cancellation",
@@ -228,7 +228,7 @@
       {
         "id": "uspec_90b21bfcbc2a3c7586a68619",
         "version": 1,
-        "contentHash": "sha256:82ee0fcaeb480629f4a109d02a98a7c70f5cfcadcb454a2dff93fcecf2751f6d",
+        "contentHash": "sha256:427057b2c068ec96fab81352abfde66e0cdac1ac4334f3361280b0063b0b23ae",
         "path": "specifications/units/uspec_90b21bfcbc2a3c7586a68619-v1.json",
         "status": "created",
         "title": "Channels and ownership",
@@ -243,7 +243,7 @@
       {
         "id": "uspec_5e2cb7f36015549a1aad2ee8",
         "version": 1,
-        "contentHash": "sha256:19540e182ef9014ec2726d126c370e2f6b56495730fd29797c684179a44c6b90",
+        "contentHash": "sha256:3824dd8e7c6b2d2c78d2c5cd7af0523c9c282584cb3a1a2413985893c2410144",
         "path": "specifications/units/uspec_5e2cb7f36015549a1aad2ee8-v1.json",
         "status": "created",
         "title": "Mutexes, WaitGroups, Once, atomics",
@@ -319,10 +319,10 @@
     "reason": "Smallest justified intent is unit: uspec_6e83d32168cee92bf8868707 (Goroutines and scheduler mental model) is proposed for this target, not yet on the platform, and the learner's adaptation mode for it is full."
   },
   "authoringPlan": {
-    "path": "authoring-plans/apl_42372670144d12e0a036da20.json",
+    "path": "authoring-plans/apl_2f6a422b6f4eff7840ca7614.json",
     "status": "created",
     "schemaVersion": 1,
-    "id": "apl_42372670144d12e0a036da20",
+    "id": "apl_2f6a422b6f4eff7840ca7614",
     "learnerId": "ada",
     "target": {
       "platform": "pylearn",
@@ -337,13 +337,13 @@
     "curriculum": {
       "id": "cspec_052c4e3a6565c06aee6ea2b9",
       "version": 1,
-      "contentHash": "sha256:8a957a64d83b8a4646b673431c1a04ffb7950cabaf0ff5e81029603e21530108"
+      "contentHash": "sha256:72522a3c83a176fa0c4cc7e22f95a1aaff70013dd62c043d133ace540d7048cf"
     },
     "units": [
       {
         "id": "uspec_6e83d32168cee92bf8868707",
         "version": 1,
-        "contentHash": "sha256:b901a9a0f041651798d640797ef8dd74670a4d00e5914c986138cd8d96955fc7"
+        "contentHash": "sha256:13750bed86c2a2e8b456d547af961ef126a2ac429c7579c22034ceb216850d5d"
       }
     ],
     "public": {
@@ -351,7 +351,7 @@
       "curriculum": {
         "id": "cspec_052c4e3a6565c06aee6ea2b9",
         "version": 1,
-        "contentHash": "sha256:8a957a64d83b8a4646b673431c1a04ffb7950cabaf0ff5e81029603e21530108",
+        "contentHash": "sha256:72522a3c83a176fa0c4cc7e22f95a1aaff70013dd62c043d133ace540d7048cf",
         "title": "Go (ALP)",
         "goal": [],
         "groups": [
@@ -413,7 +413,7 @@
         {
           "id": "uspec_6e83d32168cee92bf8868707",
           "version": 1,
-          "contentHash": "sha256:b901a9a0f041651798d640797ef8dd74670a4d00e5914c986138cd8d96955fc7",
+          "contentHash": "sha256:13750bed86c2a2e8b456d547af961ef126a2ac429c7579c22034ceb216850d5d",
           "group": "stage-1",
           "teachingIntent": {
             "title": "Goroutines and scheduler mental model",

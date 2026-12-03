@@ -53,6 +53,40 @@ For libraries such as routers, PostgreSQL drivers, SQL generators, migration too
 5. document why the chosen tool is the current teaching default;
 6. teach the underlying Go contract so replacing the library does not invalidate the mental model.
 
+## Laravel for Go (`go.laravel.*`)
+
+lastVerified: 2026-12-03. Status: **beta (experimental)**; 0.x releases may break APIs, so every claim is re-verified against the docs of the version being taught.
+
+- Docs (0.x, 67 pages; each page as Markdown at `https://laravel.com/go/docs/0.x/<page>.md`): https://laravel.com/go/docs/0.x
+- Module `go.laravel.com`, versions v0.1.0 (2026-12-02) and v0.1.1 (2026-12-03): https://proxy.golang.org/go.laravel.com/@v/list
+- Framework source: https://github.com/laravel/go-framework (branch `0.x`); application skeleton: https://github.com/laravel/go
+- Requires Go 1.27 or later (installation page); the docs use generic methods, new in Go 1.27.
+
+Which competency covers each docs page is pinned by `TestGoPackCoversEveryLaravelForGoDocsPage` (`internal/domain/laravel_go_test.go`). A new framework version or docs page updates that table when the pack is re-verified.
+
+The framework is built on `net/http`, `context` and explicit registries, so the stdlib competencies are prerequisites of the Laravel ones and `go.backend.routing-middleware` and `go.architecture.abstraction` keep applying inside it.
+
+## Systems-route ecosystem references
+
+lastVerified: 2026-12-03 (latest versions from proxy.golang.org). Teach the Go contract first; each library is the current default, not the competency.
+
+| Competency | Primary sources | Version checked |
+|---|---|---|
+| `go.testing.synctest` | https://pkg.go.dev/testing/synctest | Go 1.27 stdlib |
+| `go.database.migrations` | https://github.com/pressly/goose | goose v3.30.2 |
+| `go.backend.caching` | https://github.com/redis/go-redis, RFC 9111 | go-redis v9.24.1 |
+| `go.realtime.websockets` | https://github.com/coder/websocket | v1.8.15 |
+| `go.realtime.sse` | https://html.spec.whatwg.org/multipage/server-sent-events.html, https://pkg.go.dev/net/http#ResponseController | Go 1.27 stdlib |
+| `go.distributed.job-queues` | https://riverqueue.com/docs/transactional-enqueueing | river v0.51.2 |
+| `go.distributed.rpc` | https://connectrpc.com/docs/go/getting-started, https://grpc.io/docs/languages/go/ | connect v1.21.1, grpc v1.85.0 |
+| `go.distributed.messaging`, `go.distributed.outbox` | https://microservices.io/patterns/data/transactional-outbox.html | concept |
+| `go.performance.pgo-gc-tuning` | https://go.dev/doc/pgo, https://go.dev/doc/gc-guide | Go 1.27 |
+| `go.operations.kubernetes-client` | https://github.com/kubernetes/client-go | client-go v0.37.3 |
+| `go.operations.operators` | https://book.kubebuilder.io/, https://kubernetes.io/docs/concepts/extend-kubernetes/operator/ | controller-runtime v0.25.3 |
+| `go.clients.desktop` | https://github.com/wailsapp/wails | v2.17.1 (v3.1.0 also published) |
+| `go.clients.terminal-ui` | https://github.com/charmbracelet/bubbletea | v2.2.0 |
+| `go.clients.wasm` | https://go.dev/wiki/WebAssembly, https://pkg.go.dev/syscall/js | Go 1.27 |
+
 ## PyLearn
 
 Useful references:

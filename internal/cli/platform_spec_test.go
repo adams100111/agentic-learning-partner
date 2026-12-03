@@ -127,7 +127,7 @@ func TestPlatformPlanWritesVersionedSpecificationsInThePrivateWorkspace(t *testi
 	}
 	inputs := projection["inputs"].(map[string]any)
 	if !reflect.DeepEqual(provenance["curriculum"], inputs["curriculum"]) || !reflect.DeepEqual(provenance["mapping"], inputs["mapping"]) ||
-		!reflect.DeepEqual(provenance["packs"], []any{map[string]any{"domain": "go", "version": "0.1.0"}}) {
+		!reflect.DeepEqual(provenance["packs"], []any{map[string]any{"domain": "go", "version": "0.1.1"}}) {
 		t.Fatalf("target snapshot provenance = %#v", provenance)
 	}
 	sources := provenance["sources"].([]any)

@@ -61,3 +61,7 @@ activities:
     kind: production-scenario
     competencies: [go.production.lifecycle, go.production.observability, go.production.reliability]
     prompt: Design startup, readiness, graceful shutdown, worker draining, and failure observability for a long-running Go service.
+  - id: go-diag-laravel-transfer
+    kind: debugging
+    competencies: [go.laravel.context-lifecycle, go.laravel.services, go.laravel.queues-events]
+    prompt: Debug a Laravel for Go feature ported from PHP where a transaction callback queries with the request instead of the callback's context, a listener never fires, and per-request state lives on a shared service; name the PHP habit behind each bug.

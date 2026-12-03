@@ -11,7 +11,7 @@ func TestRegistryLoadsGoPack(t *testing.T) {
 	if pack.Domain != "go" {
 		t.Fatalf("domain = %q", pack.Domain)
 	}
-	if pack.Version != "0.1.0" {
+	if pack.Version != "0.1.1" {
 		t.Fatalf("version = %q", pack.Version)
 	}
 	if !pack.HasCompetency("go.runtime.context") {

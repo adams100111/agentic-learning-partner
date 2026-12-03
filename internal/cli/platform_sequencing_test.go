@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -187,10 +188,15 @@ func TestPlatformPlanSequencesUnitsByPrerequisiteLayersThenLearnerNeed(t *testin
 	if !reflect.DeepEqual(groups, firstSeen) {
 		t.Errorf("groups = %v, want sequence order %v", groups, firstSeen)
 	}
-	var stages []string
+	// Compare stage depths numerically: "stage-10" sorts before "stage-2" as text.
+	var stages []int
 	for _, group := range groups {
-		if strings.HasPrefix(group, "stage-") {
-			stages = append(stages, group)
+		if depth, ok := strings.CutPrefix(group, "stage-"); ok {
+			n, err := strconv.Atoi(depth)
+			if err != nil {
+				t.Fatalf("group %q has a non-numeric stage", group)
+			}
+			stages = append(stages, n)
 		}
 	}
 	for i := 1; i < len(stages); i++ {
