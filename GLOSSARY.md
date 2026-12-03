@@ -98,6 +98,10 @@ An adapter-derived activity identity (row key plus content hash) for platforms t
 
 The record on a Learning Unit Specification of which declared-stable platform items realized it. It is the path by which platform activity is traced back to the specification that motivated the content.
 
+## Platform Revision
+
+A platform-side change to already realized content outside an Authoring Plan, such as a review fix to wording, a claim or a snippet, that keeps the unit's declared-stable items and competency coverage. The platform appends it to its provenance record for the unit (lesson ID, date, what changed and why, re-verified claims, new curriculum export content hash). ALP treats it as platform provenance: not Evidence, not a new realization, and no new specification version.
+
 ## Platform Gate Result
 
 Structured output of a Platform Validator: per-gate ID, status (pass/fail/warn/skipped), platform-native command/version provenance, checked artifacts, item-referenced diagnostics, and an overall `publishable` flag. ALP consumes it without interpreting platform-native formats.
