@@ -490,11 +490,22 @@ competencies:
       - before-and-after measurement evidence
     freshnessClass: version-sensitive-language-runtime
 
+  - id: go.operations.kubernetes
+    name: Kubernetes deployment
+    dimension: production
+    description: Deploy Go services to Kubernetes with Deployments and Services, readiness and liveness probes wired to the service lifecycle, termination grace periods above the shutdown timeout, resource requests and limits the Go runtime honours, configuration and Secrets, and rolling updates.
+    prerequisites: [go.production.lifecycle, go.production.configuration, go.operations.container]
+    sharedScaffolds: [shared.cloud, shared.deployment]
+    productionReadyRequires:
+      - deployed-service evidence
+      - failure/recovery reasoning
+    freshnessClass: operational-platform
+
   - id: go.operations.kubernetes-client
     name: Kubernetes API clients
     dimension: production
     description: Work with the Kubernetes API from Go through client-go typed and dynamic clients, informers and caches, and level-triggered reconcile loops fed by work queues.
-    prerequisites: [go.concurrency.structured, go.operations.deployment]
+    prerequisites: [go.concurrency.structured, go.operations.kubernetes]
     sharedScaffolds: [shared.cloud]
     freshnessClass: operational-platform
 

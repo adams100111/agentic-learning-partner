@@ -81,6 +81,7 @@ lastVerified: 2026-12-03 (latest versions from proxy.golang.org). Teach the Go c
 | `go.distributed.rpc` | https://connectrpc.com/docs/go/getting-started, https://grpc.io/docs/languages/go/ | connect v1.21.1, grpc v1.85.0 |
 | `go.distributed.messaging`, `go.distributed.outbox` | https://microservices.io/patterns/data/transactional-outbox.html | concept |
 | `go.performance.pgo-gc-tuning` | https://go.dev/doc/pgo, https://go.dev/doc/gc-guide | Go 1.27 |
+| `go.operations.kubernetes` | https://kubernetes.io/docs/concepts/workloads/controllers/deployment/, https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/ | Kubernetes docs, 2026-12-03 |
 | `go.operations.kubernetes-client` | https://github.com/kubernetes/client-go | client-go v0.37.3 |
 | `go.operations.operators` | https://book.kubebuilder.io/, https://kubernetes.io/docs/concepts/extend-kubernetes/operator/ | controller-runtime v0.25.3 |
 | `go.clients.desktop` | https://github.com/wailsapp/wails | v2.17.1 (v3.1.0 also published) |

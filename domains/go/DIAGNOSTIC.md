@@ -55,8 +55,6 @@ Perfect syntax is not required when the target is conceptual reasoning. Record s
 14. package/layer review of over-abstracted agent-generated Go;
 15. graceful-shutdown/production design.
 
-For a learner on the Laravel for Go route (`go.laravel.*`), add a transfer check (`go-diag-laravel-transfer`): bugs that come from carrying Laravel PHP habits (per-request process, ambient state, auto-discovery) into a long-lived Go process. It separates unidiomatic transfer from a missing Go mental model.
-
 The sequence is adaptive: stop spending questions on a competency once evidence is strong enough for the current planning decision.
 
 ## Evidence rules
